@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oceania's Sword Leaderboards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: competitive, game-native, confident — a server leaderboard you'd screenshot.
+   IDEA: a Minecraft inventory/scoreboard: deepslate panels, pixel lettering, slot-like rows.
+   PICTURE: a big pixel-art diamond sword over a night sky, two ranked boards below.
+   COLOUR and TYPE: deepslate dark ground, gold for HT3, iron-silver for LT3, diamond cyan accent; Silkscreen + Inter.
+   LAYOUT: hero band (name, Discord, sword), then HT3 and LT3 boards side by side, stacking on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9ecef,#14161b);--panel:light-dark(#ffffff,#1e2128);--slot:light-dark(#f2f4f6,#262a33);
+--ink:light-dark(#15171c,#eef0f4);--mute:light-dark(#5a606b,#9aa1ad);--line:light-dark(#d4d8de,#323743);
+--gold:#f4b52b;--goldd:light-dark(#9a6a00,#f4b52b);--iron:light-dark(#6b7380,#c9ced6);--dia:#3fe0d0;--disc:#5865f2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.px{font-family:Silkscreen,monospace}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(5vw,16px);background:#0d0f13;color:#eef0f4}
+nav .logo{display:flex;align-items:center;gap:10px;font-size:18px}
+nav .links{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#cfd4dc;text-decoration:none;padding:10px 12px;border-radius:4px}
+nav a:hover{background:#1f232b;color:#fff}
+.hero{background:radial-gradient(ellipse at 75% 40%,#1d3b4a 0%,#0f1a24 45%,#0b0d12 100%);color:#eef0f4;position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;margin:0 0 14px;text-wrap:balance;font-weight:700}
+.hero p{color:#b7bfcb;max-width:52ch;margin:0 0 22px;white-space:pre-line}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:4px;border:0;font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--dia);outline-offset:2px}
+.b-disc{background:var(--disc);color:#fff;box-shadow:0 4px 0 #3c46b8}
+.b-disc:hover{filter:brightness(1.08)}
+.b-ghost{background:transparent;color:#eef0f4;border:2px solid #3a4150}
+.b-ghost:hover{border-color:#6b7586}
+.sword{display:block;width:100%;max-width:380px;margin-inline:auto;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 18px 30px rgba(63,224,208,.25))}
+@media(prefers-reduced-motion:no-preference){.sword{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}}
+.stars{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.tools h2{font-size:32px;line-height:1.05;margin:0}
+.search{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:16px Inter,sans-serif;min-height:44px;padding:0 12px;border-radius:4px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.board{background:var(--panel);border:2px solid var(--line);border-radius:6px;overflow:hidden}
+.bh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:2px solid var(--line)}
+.bh h3{margin:0;font-size:24px;display:flex;align-items:center;gap:10px}
+.tag{font-family:Silkscreen,monospace;font-size:15px;padding:4px 10px;border-radius:3px;color:#14161b}
+.t-ht{background:var(--gold)}.t-lt{background:#c9ced6}
+.bh small{color:var(--mute);font-size:14px}
+ol{list-style:none;margin:0;padding:10px}
+li{display:grid;grid-template-columns:44px 40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 10px;margin:6px 0;background:var(--slot);border-radius:4px;border:2px solid transparent}
+li:hover{border-color:var(--line)}
+.rk{font-family:Silkscreen,monospace;font-size:20px;text-align:center;color:var(--mute)}
+li.p1 .rk{color:var(--goldd)}li.p2 .rk{color:var(--iron)}li.p3 .rk{color:#c27a3a}
+.head{width:40px;height:40px;border-radius:3px;image-rendering:pixelated;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.nm{font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.rg{font-family:Silkscreen,monospace;font-size:13px;padding:3px 8px;border-radius:3px;border:2px solid var(--line);color:var(--mute);white-space:nowrap}
+.empty{padding:24px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:14px;margin:14px 0 0}
+.about{background:#0d0f13;color:#eef0f4}
+.about .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.about h3{font-size:20px;margin:0 0 6px}.about p{margin:0;color:#b7bfcb}
+.about .k{font-size:15px;color:var(--dia);margin-bottom:6px}
+footer{padding:22px max(5vw,16px);color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+/* edit panel */
+dialog{border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);width:min(920px,94vw);max-height:90vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{position:sticky;top:0;background:var(--panel);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;border-bottom:2px solid var(--line);z-index:1}
+.dh h3{margin:0;font-size:20px}
+.db{padding:16px 18px}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+label input{width:100%;margin-top:4px}
+.ecols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.ehd{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 78px;gap:6px;font-size:13px;color:var(--mute)}
+.erow{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr) 36px 36px;gap:6px;align-items:center;margin:6px 0}
+.erow input,.erow select{min-height:40px;padding:0 8px;width:100%}
+.erow{margin-bottom:12px}
+.ecols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ecols3 label{margin-bottom:8px}
+@media(max-width:860px){.ecols3{grid-template-columns:minmax(0,1fr)}}.eurl{grid-column:2/-1;font-size:14px!important}
+a.mc{color:inherit;text-decoration:none;border-bottom:2px solid var(--dia)}a.mc:hover{color:var(--dia)}a.mc:focus-visible{outline:3px solid var(--dia);outline-offset:2px}
+.mini{min-height:40px;width:36px;border-radius:4px;border:2px solid var(--line);background:var(--slot);color:var(--ink);cursor:pointer;font-size:16px}
+.df{display:flex;flex-wrap:wrap;gap:10px;padding:14px 18px;border-top:2px solid var(--line);justify-content:flex-end}
+.b-main{background:var(--dia);color:#0b1a1a}
+.b-plain{background:var(--slot);color:var(--ink);border:2px solid var(--line)}
+textarea{width:100%;min-height:90px;font:13px/1.4 ui-monospace,monospace;border-radius:4px;border:2px solid var(--line);background:var(--slot);color:var(--ink);padding:8px}
+.linkbtn{background:none;border:0;padding:6px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}
+.head.img{background:#262a33;object-fit:cover}
+.estat{grid-column:2/-1;font-size:13px;color:var(--mute);margin-top:-2px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d0f13;color:#fff;padding:12px 18px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:860px){.boards,.ecols{grid-template-columns:minmax(0,1fr)}.about .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.sword{max-height:240px;order:0}.hero .txt{order:-1}
+li{grid-template-columns:34px 36px minmax(0,1fr) auto;gap:8px}.head{width:36px;height:36px}.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo px"><img src="data:image/png;base64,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" width="28" height="28" alt="" style="image-rendering:pixelated"><span id="navName">Oceania's Sword Leaderboards</span></div>
+  <div class="links"><a href="#rankings">Rankings</a><a href="#how">How it works</a><a id="navDisc" href="#" target="_blank" rel="noopener">Discord</a></div>
+</nav>
+
+<header class="hero band">
+  <svg class="stars" id="stars" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div class="txt">
+      <h1 class="px" id="title">Oceania's Sword Leaderboards</h1>
+      <p id="tagline">The top 10 High Tier 3+ and Low Tier 3 sword fighters in Oceania, ranked by our testers. Tier 2 and higher players test through the HT3+ list. Think you belong here? Join the Discord and request a test.</p>
+      <div class="btns">
+        <a class="btn b-disc" id="discBtn" href="#" target="_blank" rel="noopener"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A17 17 0 0 0 15 4l-.5 1a15.6 15.6 0 0 0-5 0L9 4a17 17 0 0 0-4.3 1.3C2 9.4 1.3 13.4 1.6 17.3A17 17 0 0 0 6.8 20l1.1-1.7a11 11 0 0 1-1.7-.8l.4-.3a12 12 0 0 0 10.8 0l.4.3-1.7.8 1.1 1.7a17 17 0 0 0 5.2-2.7c.4-4.5-.7-8.5-3.1-12zM8.7 15c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1zm6.6 0c-1 0-1.9-1-1.9-2.1s.8-2.1 1.9-2.1 1.9 1 1.9 2.1-.8 2.1-1.9 2.1z"/></svg>Join the Discord</a>
+        <a class="btn b-ghost" href="#rankings">View rankings</a>
+      </div>
+    </div>
+    <img class="sword" src="data:image/png;base64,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" alt="Diamond sword">
+  </div>
+</header>
+
+<main class="band" id="rankings">
+  <div class="wrap">
+    <div class="tools">
+      <h2 class="px">Rankings</h2>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search a player" aria-label="Search a player">
+        <button class="btn b-plain" id="editBtn" type="button" hidden>⚙ Admin</button>
+      </div>
+    </div>
+    <div class="boards">
+      <section class="board" aria-labelledby="htH">
+        <div class="bh"><h3 id="htH"><span class="tag t-ht">HT3+</span>High Tier 3+</h3><small>Top 10 · OCE</small></div>
+        <ol id="ht"></ol>
+      </section>
+      <section class="board" aria-labelledby="ltH">
+        <div class="bh"><h3 id="ltH"><span class="tag t-lt">LT3</span>Low Tier 3</h3><small>Top 10 · OCE</small></div>
+        <ol id="lt"></ol>
+      </section>
+    </div>
+    <p class="note" id="stale" hidden>Can’t reach the latest rankings right now — this may be out of date.</p>
+  </div>
+</main>
+
+<section class="about band" id="how">
+  <div class="wrap" id="steps">
+    <div><div class="k px">Get tested</div><h3>Join the Discord</h3><p>Request a sword test in the testing channel and wait for an available tester.</p></div>
+    <div><div class="k px">Fight</div><h3>Play your test</h3><p>Fight a tester at your level in a first-to set. Your score decides your tier.</p></div>
+    <div><div class="k px">Climb</div><h3>Get ranked</h3><p>Placements within HT3 and LT3 are set by staff based on results against other ranked players.</p></div>
+  </div>
+</section>
+
+<footer><span><span id="foot">Oceania's Sword Leaderboards</span> · <button class="linkbtn" id="loginBtn" type="button">Admin login</button></span><span id="footNote">Oceania (OCE) · Not affiliated with Mojang or Microsoft.</span></footer>
+
+<dialog id="dlg">
+  <div class="dh"><h3 class="px">Admin panel</h3><button class="mini" id="x" type="button" aria-label="Close">✕</button></div>
+  <div class="db">
+    <p class="note" id="who" style="margin-top:0"></p>
+    <div class="row2">
+      <label>Title<input id="fName" maxlength="50"></label>
+      <label>Discord invite link<input id="fDisc" placeholder="https://discord.gg/yourcode"></label>
+    </div>
+    <label style="margin-bottom:16px">Info under the title<textarea id="fTag" maxlength="400" style="font:16px/1.5 Inter,sans-serif"></textarea></label>
+    <div class="ecols">
+      <div><h4 class="px">HT3+</h4><div id="eHt"></div></div>
+      <div><h4 class="px">LT3</h4><div id="eLt"></div></div>
+    </div>
+    <p class="note">In the player box, type a Minecraft name, a UUID or paste a NameMC link. When you save, each player is matched to their account, so their head and name update on their own after skin or name changes. The tier box is what shows under their name; leave it blank to show the list's tier.</p>
+    <h4 class="px">Bottom of the page</h4>
+    <div id="eSteps" class="ecols3"></div>
+    <label style="margin:12px 0 16px">Footer text<input id="fFoot" maxlength="160"></label>
+    <p class="note" id="saveErr" role="alert" hidden></p>
+  </div>
+  <div class="df">
+    <button class="btn b-plain" id="logout" type="button">Sign out</button>
+    <button class="btn b-plain" id="cancel" type="button">Cancel</button>
+    <button class="btn b-main" id="save" type="button">Save changes</button>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+// ======== PASTE YOUR FIREBASE CONFIG HERE (see SETUP.md) ========
+const firebaseConfig = {
+  apiKey: "AIzaSyCRZ_8JIF_ELRu702MC6uoMRd6m5ds_BLk",
+  authDomain: "oce-sword-leaderboards.firebaseapp.com",
+  projectId: "oce-sword-leaderboards",
+  appId: "1:1077957112616:web:867a4b7fb41ae9c127d61d"
+};
+// =================================================================
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FALLBACK_NAME="Oceania's Sword Leaderboards";
+const DEFAULT_TAG=$('tagline').textContent;
+const DEFAULT_STEPS=[...document.querySelectorAll('#steps>div')].map(c=>({k:c.children[0].textContent,h:c.children[1].textContent,p:c.children[2].textContent}));
+const DEFAULT_FOOT=$('footNote').textContent;
+const UUID_RE=/^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i;
+const SAMPLE={ht3:['Voidstep','Kirrin_','BlockHop','tapzz','Corvane'].map(n=>({n,t:'',id:''})),lt3:['Driftcrit','MossyJ','Halcyn','Pyrebound','Okkie'].map(n=>({n,t:'',id:''}))};
+
+let data=null,state='loading',isAdmin=false,me=null,api={};
+
+function clean(d){
+  d=d||{};
+  const list=a=>(Array.isArray(a)?a:[]).slice(0,10).map(p=>({n:String(p&&p.n||'').slice(0,16),t:String(p&&p.t||'').slice(0,40),id:UUID_RE.test(String(p&&p.id||''))?String(p.id).replace(/-/g,'').toLowerCase():''}));
+  const st=Array.isArray(d.steps)?d.steps:[];
+  return {name:String(d.name||FALLBACK_NAME).slice(0,50),tagline:String(d.tagline||'').slice(0,400),discord:String(d.discord||''),footer:String(d.footer||'').slice(0,160),
+    steps:[0,1,2].map(i=>({k:String(st[i]&&st[i].k||'').slice(0,30),h:String(st[i]&&st[i].h||'').slice(0,60),p:String(st[i]&&st[i].p||'').slice(0,300)})),
+    ht3:list(d.ht3),lt3:list(d.lt3)};
+}
+
+// ---- Minecraft lookups (playerdb.co) ----
+const live={}; // uuid -> current username
+async function lookup(q){
+  const r=await fetch('https://playerdb.co/api/player/minecraft/'+encodeURIComponent(q));
+  const j=await r.json().catch(()=>null);
+  if(!j||!j.success||!j.data||!j.data.player)return null;
+  return {id:String(j.data.player.raw_id||j.data.player.id||'').replace(/-/g,'').toLowerCase(),n:String(j.data.player.username||'')};
+}
+function refreshNames(){
+  const ids=[...new Set([...(data?.ht3||[]),...(data?.lt3||[])].map(p=>p.id).filter(Boolean))].filter(id=>!(id in live));
+  ids.forEach(id=>{live[id]=null;lookup(id).then(r=>{if(r&&r.n){live[id]=r.n;render()}}).catch(()=>{})});
+}
+function parseInput(v){
+  v=v.trim();
+  const m=v.match(/namemc\.com\/profile\/([A-Za-z0-9_\-]+)(?:\.\d+)?/i);
+  return m?m[1]:v;
+}
+
+// ---- heads ----
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0}
+function pixelHead(name){
+  let h=hash(name.toLowerCase());const r=()=>(h=Math.imul(h^(h>>>15),2246822507)>>>0,h/4294967296);
+  const skins=['#f1c29a','#d9a273','#b5774a','#8a5530','#5e3a22','#e8b48a'];
+  const hairs=['#3a2414','#6b3f1d','#1a1a1a','#c9a24a','#8c2f1c','#e9e2d0','#4a2d6e','#2d5a8c'];
+  const sk=skins[r()*skins.length|0],hr=hairs[r()*hairs.length|0],eye=['#2d5a8c','#3a7a3a','#4a2d1a','#6a2d8c','#1a1a1a'][r()*5|0];
+  let px='';const hd=1+(r()*2|0);
+  for(let y=0;y<8;y++)for(let x=0;x<8;x++){let c=sk;if(y<hd||(y<hd+2&&(x===0||x===7)))c=hr;if(y===4&&(x===1||x===5))c='#fff';if(y===4&&(x===2||x===6))c=eye;if(y===6&&x>=3&&x<=4)c='#7a3a2a';px+=`<rect x="${x}" y="${y}" width="1" height="1" fill="${c}"/>`}
+  return `<svg class="head" viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>`;
+}
+function head(p){
+  if(!p.id)return pixelHead(p.n);
+  return `<img class="head img" src="https://mc-heads.net/avatar/${p.id}/64" alt="" loading="lazy" data-fb="https://crafatar.com/avatars/${p.id}?size=64&overlay">`;
+}
+document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.fb){const fb=t.dataset.fb;delete t.dataset.fb;t.src=fb}},true);
+
+// ---- render ----
+function render(){
+  const d=data||clean({...SAMPLE});
+  for(const id of ['title','navName','foot'])$(id).textContent=d.name;
+  document.title=d.name;
+  $('tagline').textContent=d.tagline||DEFAULT_TAG;
+  $('footNote').textContent=d.footer||DEFAULT_FOOT;
+  const cards=$('steps').children;
+  DEFAULT_STEPS.forEach((s,i)=>{const v=d.steps[i]||{};cards[i].children[0].textContent=v.k||s.k;cards[i].children[1].textContent=v.h||s.h;cards[i].children[2].textContent=v.p||s.p});
+  const link=/^https:\/\//i.test(d.discord)?d.discord:'#';
+  for(const id of ['discBtn','navDisc'])$(id).href=link;
+  $('editBtn').hidden=!isAdmin;
+  $('loginBtn').textContent=me?(isAdmin?'Admin panel':'Sign out'):'Admin login';
+  const q=$('q').value.trim().toLowerCase();
+  const list=(arr,el,tier)=>{
+    if(state==='loading'){$(el).innerHTML='<div class="empty">Loading rankings…</div>';return}
+    const rows=arr.map((p,i)=>({...p,n:(p.id&&live[p.id])||p.n,i})).filter(p=>p.n&&(!q||p.n.toLowerCase().includes(q)));
+    $(el).innerHTML=rows.length?rows.map(p=>{
+      const nm=esc(p.n),url=`https://namemc.com/profile/${p.id||encodeURIComponent(p.n)}`;
+      return `<li class="p${p.i+1}"><span class="rk">#${p.i+1}</span>${head(p)}<span class="nm"><a class="mc" href="${url}" target="_blank" rel="noopener">${nm}</a><small>${esc(p.t||tier)}</small></span><span class="rg">OCE</span></li>`}).join('')
+      :`<div class="empty">${q?'No players match.':'No players ranked yet.'}</div>`;
+  };
+  list(d.ht3,'ht','HT3+');list(d.lt3,'lt','LT3');
+  $('stale').hidden=state!=='stale';
+  $('stale').textContent=state==='stale'?'Can’t reach the latest rankings right now — this may be out of date.':'';
+}
+$('q').addEventListener('input',render);
+{const s=$('stars');let h=7,o='';for(let i=0;i<70;i++){h=(h*9301+49297)%233280;const x=h/2332.8;h=(h*9301+49297)%233280;const y=h/2332.8;o+=`<rect x="${x}%" y="${y}%" width="3" height="3" fill="#cfe9ff" opacity="${.3+(i%5)/8}"/>`}s.innerHTML=o}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2600)}
+for(const id of ['discBtn','navDisc'])$(id).addEventListener('click',e=>{if($(id).getAttribute('href')==='#'){e.preventDefault();toast('Discord link coming soon')}});
+
+// ---- admin editor ----
+let draft;
+function erows(key,el){
+  $(el).innerHTML=draft[key].map((p,i)=>`<div class="erow"><span class="rk" style="font-size:14px">${i+1}</span>
+  <input data-k="${key}" data-i="${i}" data-f="q" value="${esc(p.q)}" placeholder="Name, UUID or NameMC link" maxlength="120" aria-label="${key} rank ${i+1} player">
+  <input data-k="${key}" data-i="${i}" data-f="t" value="${esc(p.t)}" placeholder="${key==='ht3'?'HT3+':'LT3'}" maxlength="40" aria-label="${key} rank ${i+1} tier">
+  <button class="mini" type="button" data-mv="-1" data-k="${key}" data-i="${i}" aria-label="Move up">↑</button>
+  <button class="mini" type="button" data-mv="1" data-k="${key}" data-i="${i}" aria-label="Move down">↓</button>
+  <span class="estat">${p.id?'✓ linked to account':''}</span></div>`).join('');
+}
+function openEdit(){
+  const d=data||clean({});
+  draft=JSON.parse(JSON.stringify(d));
+  for(const k of ['ht3','lt3']){draft[k]=draft[k].map(p=>({q:(p.id&&live[p.id])||p.n,t:p.t,id:p.id,n:p.n}));while(draft[k].length<10)draft[k].push({q:'',t:'',id:'',n:''});draft[k].length=10}
+  draft.steps=DEFAULT_STEPS.map((s,i)=>{const v=d.steps[i]||{};return {k:v.k||s.k,h:v.h||s.h,p:v.p||s.p}});
+  $('eSteps').innerHTML=draft.steps.map((s,i)=>`<div><label>Box ${i+1} label<input data-s="${i}" data-f="k" maxlength="30" value="${esc(s.k)}"></label><label>Heading<input data-s="${i}" data-f="h" maxlength="60" value="${esc(s.h)}"></label><label>Text<textarea data-s="${i}" data-f="p" maxlength="300" style="font:15px/1.45 Inter,sans-serif;min-height:80px">${esc(s.p)}</textarea></label></div>`).join('');
+  $('fName').value=d.name;$('fTag').value=d.tagline||DEFAULT_TAG;$('fDisc').value=d.discord;$('fFoot').value=d.footer||DEFAULT_FOOT;
+  $('who').textContent=me?`Signed in as ${me.email}`:'';$('saveErr').hidden=true;
+  erows('ht3','eHt');erows('lt3','eLt');
+  try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}
+}
+function closeD(){try{$('dlg').close()}catch(e){$('dlg').removeAttribute('open')}}
+$('dlg').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.s){draft.steps[+t.dataset.s][t.dataset.f]=t.value;return}
+  if(!t.dataset.k)return;const p=draft[t.dataset.k][+t.dataset.i];p[t.dataset.f]=t.value;
+  if(t.dataset.f==='q'){p.id='';const s=t.parentNode.querySelector('.estat');if(s)s.textContent=''}});
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(!b)return;
+  const k=b.dataset.k,i=+b.dataset.i,j=i+ +b.dataset.mv;if(j<0||j>9)return;
+  [draft[k][i],draft[k][j]]=[draft[k][j],draft[k][i]];erows(k,k==='ht3'?'eHt':'eLt')});
+$('editBtn').onclick=openEdit;$('x').onclick=closeD;$('cancel').onclick=closeD;
+function err(m){$('saveErr').textContent=m;$('saveErr').hidden=false}
+
+let saving=false;
+$('save').onclick=async()=>{
+  if(saving||!api.save)return;
+  const disc=$('fDisc').value.trim();
+  if(disc&&!/^https:\/\//i.test(disc))return err('The Discord link should start with https://');
+  saving=true;$('save').textContent='Matching players…';$('saveErr').hidden=true;
+  try{
+    const missing=[];
+    const resolve=async arr=>{const out=[];for(const p of arr){const q=parseInput(p.q);if(!q)continue;
+      if(p.id){out.push({n:live[p.id]||p.n||q,t:p.t.trim(),id:p.id});continue}
+      const r=await lookup(q).catch(()=>null);
+      if(r&&r.id){live[r.id]=r.n;out.push({n:r.n,t:p.t.trim(),id:r.id})}else{missing.push(q);out.push({n:q.slice(0,16),t:p.t.trim(),id:''})}}
+      return out};
+    const out=clean({name:$('fName').value.trim(),tagline:$('fTag').value.trim(),discord:disc,footer:$('fFoot').value.trim(),
+      steps:draft.steps.map(s=>({k:s.k.trim(),h:s.h.trim(),p:s.p.trim()})),ht3:await resolve(draft.ht3),lt3:await resolve(draft.lt3)});
+    $('save').textContent='Saving…';
+    await api.save(out);data=out;render();closeD();
+    toast(missing.length?`Saved. Couldn’t find: ${missing.join(', ')}`:'Saved for everyone');
+  }catch(e){err(e&&e.code==='permission-denied'?'Your account isn’t on the admin list.':'Couldn’t save — check your connection and try again.')}
+  finally{saving=false;$('save').textContent='Save changes'}
+};
+
+// ---- Firebase ----
+render();
+if(!firebaseConfig.projectId){
+  data=null;state='ok';render();
+  $('stale').hidden=false;$('stale').textContent='Sample data — this site isn’t connected to Firebase yet. See SETUP.md.';
+  $('loginBtn').onclick=()=>toast('Connect Firebase first (see SETUP.md)');
+}else{
+  const V='10.12.2',B=`https://www.gstatic.com/firebasejs/${V}/`;
+  const [{initializeApp},fs,au]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-firestore.js'),import(B+'firebase-auth.js')]);
+  const app=initializeApp(firebaseConfig);
+  const db=fs.getFirestore(app),auth=au.getAuth(app);
+  const ref=fs.doc(db,'board','main');
+  api.save=d=>fs.setDoc(ref,d);
+  const timer=setTimeout(()=>{if(state==='loading'){state='stale';render()}},10000);
+  fs.onSnapshot(ref,s=>{clearTimeout(timer);state='ok';data=s.exists()?clean(s.data()):null;render();refreshNames()},
+    ()=>{clearTimeout(timer);state=data?'stale':'ok';render()});
+  au.onAuthStateChanged(auth,async u=>{
+    me=u;isAdmin=false;
+    if(u&&u.email){try{isAdmin=(await fs.getDoc(fs.doc(db,'admins',u.email.toLowerCase()))).exists()}catch(e){}}
+    render();
+  });
+  $('loginBtn').onclick=async()=>{
+    if(me&&isAdmin)return openEdit();
+    if(me){await au.signOut(auth);toast('Signed out');return}
+    try{const r=await au.signInWithPopup(auth,new au.GoogleAuthProvider());
+      const ok=(await fs.getDoc(fs.doc(db,'admins',String(r.user.email).toLowerCase())).catch(()=>null))?.exists();
+      toast(ok?'Signed in as admin':'Signed in, but this account isn’t an admin')}
+    catch(e){toast('Sign-in cancelled')}
+  };
+  $('logout').onclick=async()=>{await au.signOut(auth);closeD();toast('Signed out')};
+}
+</script>
+</body>
+</html>
